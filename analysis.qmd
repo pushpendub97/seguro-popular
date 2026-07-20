@@ -12,7 +12,9 @@ library(tidyverse)
 library(primer.data)
 library(tidymodels)
 library(broom)
+library(gt)
 ```
+
 
 ## Summary
 This is an analysis of a survey done after randomised rollout of Seguro popular, a health insurance scheme in Mexico. 
@@ -20,6 +22,8 @@ This is an analysis of a survey done after randomised rollout of Seguro popular,
 We are interested in knowing the impact on out-of-pocket household spending when a family is enrolled in Seguro Popular.
 
 The fitted distribution has two narrow spikes near 721 and 783 pesos — the two predicted values. The actual distribution has a massive pile at zero and a smooth right tail extending well past the plot’s 3,000-peso cap. The model captures the means of the two groups (the spikes sit at the right locations); it captures nothing about the shape of the spending distribution. For our question, which is about the difference between the two group means, the model’s failure to capture the shape doesn’t bias our headline answer. But for any question about the right tail — which is exactly the question Seguro Popular’s catastrophic-coverage purpose is about — a richer model is required.
+
+The model is linear regression
 
 
 
@@ -54,6 +58,17 @@ x |> count(treatment)
 fit_sp <- linear_reg(engine = "lm") |> 
   fit(t2_health_exp_3m ~ treatment, data = x)
 ```
+
+```{r}
+tidy(fit_sp, conf.int = TRUE)
+```
+
+```{r}
+tidy(fit_sp, conf.int = TRUE) |> 
+  gt()
+```
+
+
 
 
 
