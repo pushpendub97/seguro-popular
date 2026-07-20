@@ -1,0 +1,59 @@
+---
+title: "Seguro Popular"
+author: "Pushpendu Biswas"
+format: html
+execute:
+  echo: false
+---
+
+```{r}
+#| message: false
+library(tidyverse)
+library(primer.data)
+library(tidymodels)
+library(broom)
+```
+
+## Summary
+This is an analysis of a survey done after randomised rollout of Seguro popular, a health insurance scheme in Mexico. 
+
+We are interested in knowing the impact on out-of-pocket household spending when a family is enrolled in Seguro Popular.
+
+The fitted distribution has two narrow spikes near 721 and 783 pesos — the two predicted values. The actual distribution has a massive pile at zero and a smooth right tail extending well past the plot’s 3,000-peso cap. The model captures the means of the two groups (the spikes sit at the right locations); it captures nothing about the shape of the spending distribution. For our question, which is about the difference between the two group means, the model’s failure to capture the shape doesn’t bias our headline answer. But for any question about the right tail — which is exactly the question Seguro Popular’s catastrophic-coverage purpose is about — a richer model is required.
+
+
+
+
+```{r}
+#| cache: true
+x <- sps |>
+  select(treatment, t2_health_exp_3m, age, sex, education) |>
+  drop_na() |>
+  mutate(treatment = factor(treatment, 
+                            levels = c(0, 1), 
+                            labels = c("Not enrolled", "Enrolled")))
+
+
+```
+
+```{r}
+x |> 
+  ggplot(aes(x = treatment, y = t2_health_exp_3m)) +
+  geom_jitter(alpha = 0.5, width = 0.2) +
+  stat_summary(fun = "mean", geom = "point", color = "red", size = 4) +
+  coord_cartesian(ylim = c(0, 5000))
+```
+
+
+```{r}
+x |> count(treatment)
+```
+
+```{r}
+#| cache: true
+fit_sp <- linear_reg(engine = "lm") |> 
+  fit(t2_health_exp_3m ~ treatment, data = x)
+```
+
+
+
